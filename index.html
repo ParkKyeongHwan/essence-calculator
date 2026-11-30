@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="에센스 계산기" />
-  <meta name="description" content="Earth 2 에센스 수익률 및 목표 단가 계산기" />
+  <meta name="description" content="Earth 2 에센스 수익률 및 단가 양방향 계산기" />
   <title>에센스 수익률 계산기</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2334d399'/%3E%3Cstop offset='100%25' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230b1020'/%3E%3Cpath d='M32 10L48 28L32 54L16 28Z' fill='url(%23g)'/%3E%3Cpath d='M32 10L48 28H16Z' fill='%23ffffff' fill-opacity='0.22'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2334d399'/%3E%3Cstop offset='100%25' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='%230b1020'/%3E%3Cpath d='M90 28L136 80L90 152L44 80Z' fill='url(%23g)'/%3E%3Cpath d='M90 28L136 80H44Z' fill='%23ffffff' fill-opacity='0.22'/%3E%3C/svg%3E" />
@@ -27,6 +27,7 @@
       --sky: #38bdf8;
       --sky-bg: rgba(56, 189, 248, 0.12);
       --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.12);
       --rose: #fb7185;
       --radius: 16px;
       --radius-sm: 10px;
@@ -54,10 +55,10 @@
     .app {
       max-width: 480px;
       margin: 0 auto;
-      padding: calc(16px + env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom));
+      padding: calc(14px + env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     /* Header */
@@ -66,7 +67,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 4px 2px;
+      padding: 2px;
     }
 
     .brand {
@@ -121,6 +122,53 @@
       border-color: rgba(148, 163, 184, 0.35);
     }
 
+    /* Sticky Live Top Bar */
+    .sticky-bar {
+      position: sticky;
+      top: calc(6px + env(safe-area-inset-top));
+      z-index: 20;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: rgba(14, 21, 38, 0.86);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(56, 189, 248, 0.26);
+      border-radius: 13px;
+      padding: 8px 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .sticky-cell {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .sticky-cell + .sticky-cell {
+      border-left: 1px solid rgba(148, 163, 184, 0.14);
+      padding-left: 8px;
+    }
+
+    .sticky-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .sticky-val {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sticky-val.accent-emerald { color: var(--emerald); }
+    .sticky-val.accent-sky { color: var(--sky); }
+
     /* Cards */
     .card {
       background: var(--bg-elevated);
@@ -161,6 +209,12 @@
       margin: 0;
     }
 
+    .card-sub {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin: -6px 0 12px;
+    }
+
     .badge {
       display: inline-flex;
       align-items: center;
@@ -170,6 +224,7 @@
       padding: 4px 8px;
       border-radius: 999px;
       letter-spacing: -0.01em;
+      white-space: nowrap;
     }
 
     .badge-emerald {
@@ -184,42 +239,61 @@
       border: 1px solid rgba(56, 189, 248, 0.25);
     }
 
+    .badge-amber {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+    }
+
     .badge-muted {
       background: rgba(148, 163, 184, 0.12);
       color: var(--text-muted);
       border: 1px solid rgba(148, 163, 184, 0.2);
     }
 
-    /* Hero metrics */
-    .hero-label {
-      font-size: 13px;
+    /* Unified Hero Dual Display */
+    .hero-dual {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .hero-pane {
+      background: rgba(11, 16, 32, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      min-width: 0;
+    }
+
+    .hero-pane-label {
+      font-size: 11px;
       color: var(--text-muted);
+      font-weight: 600;
       margin-bottom: 4px;
     }
 
-    .hero-value-row {
-      display: flex;
-      align-items: baseline;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .hero-price {
-      font-size: 34px;
+    .hero-pane-val {
+      font-size: 24px;
       font-weight: 800;
       letter-spacing: -0.03em;
-      color: var(--emerald);
-      line-height: 1.1;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .hero-mult {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--sky);
-      background: var(--sky-bg);
-      padding: 4px 9px;
-      border-radius: 8px;
+    .hero-pane-val.emerald { color: var(--emerald); }
+    .hero-pane-val.sky { color: var(--sky); }
+
+    .hero-pane-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .hero-subgrid {
@@ -237,7 +311,7 @@
     }
 
     .mini-stat-val {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--text);
     }
@@ -275,6 +349,7 @@
       font-size: 12px;
       color: var(--sky);
       font-weight: 600;
+      text-align: right;
     }
 
     .input-box {
@@ -421,7 +496,7 @@
     /* Range slider */
     input[type="range"] {
       width: 100%;
-      accent-color: var(--emerald);
+      accent-color: var(--sky);
       height: 6px;
       margin: 4px 0;
       cursor: pointer;
@@ -498,43 +573,6 @@
       font-size: 11px;
       color: var(--text-dim);
       margin-top: 2px;
-    }
-
-    /* Progress Bar */
-    .progress-wrap {
-      margin-top: 12px;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-    }
-
-    .progress-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      margin-bottom: 6px;
-      color: var(--text-muted);
-    }
-
-    .progress-top strong {
-      color: var(--sky);
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 8px;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.14);
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--sky), var(--emerald));
-      width: 0%;
-      transition: width 0.25s ease;
     }
 
     /* Table */
@@ -664,35 +702,60 @@
         </div>
         <div>
           <h1 class="brand-title">에센스 수익률 계산기</h1>
-          <p class="brand-sub">Earth 2 Essence · 월 수익률 &amp; 목표 단가</p>
+          <p class="brand-sub">Earth 2 Essence · 단가 ↔ 수익률 양방향 연동</p>
         </div>
       </div>
       <button type="button" class="icon-btn" id="resetBtn">기본값</button>
     </header>
 
-    <!-- Hero Result Card -->
+    <!-- Sticky Live Top Bar -->
+    <div class="sticky-bar" aria-live="polite">
+      <div class="sticky-cell">
+        <span class="sticky-label">에센스 단가</span>
+        <span class="sticky-val accent-emerald" id="stickyPrice">11원</span>
+      </div>
+      <div class="sticky-cell">
+        <span class="sticky-label">월 수익률</span>
+        <span class="sticky-val accent-sky" id="stickyMonthlyRate">0.33%</span>
+      </div>
+      <div class="sticky-cell">
+        <span class="sticky-label">보유 회수율</span>
+        <span class="sticky-val" id="stickyHoldingsRate">0.0%</span>
+      </div>
+    </div>
+
+    <!-- Unified Live Hero Card -->
     <section class="card hero-card" aria-live="polite">
       <div class="card-header">
-        <h2 class="card-title">목표 수익률 달성 필요 단가</h2>
-        <span class="badge badge-emerald" id="heroTargetBadge">월 3% (연 36%)</span>
+        <h2 class="card-title">실시간 수익률 요약</h2>
+        <span class="badge badge-emerald" id="heroModeBadge">실시간 시세</span>
       </div>
-      <div class="hero-label">에센스 1개당 필요한 가격</div>
-      <div class="hero-value-row">
-        <div class="hero-price" id="heroRequiredPrice">100원</div>
-        <div class="hero-mult" id="heroMultiplier">현재가 대비 9.09배</div>
+
+      <div class="hero-dual">
+        <div class="hero-pane">
+          <div class="hero-pane-label">적용 에센스 단가</div>
+          <div class="hero-pane-val emerald" id="heroPrice">11원</div>
+          <div class="hero-pane-sub" id="heroLiveMultiple">실시간 시세 조회 중</div>
+        </div>
+        <div class="hero-pane">
+          <div class="hero-pane-label">월 채굴 수익률</div>
+          <div class="hero-pane-val sky" id="heroMonthlyRate">0.33%</div>
+          <div class="hero-pane-sub" id="heroMonthlySub">월 3,300원 · 연 4.02%</div>
+        </div>
       </div>
+
       <div class="hero-subgrid">
         <div>
-          <div class="mini-stat-label">목표 월 수익금</div>
-          <div class="mini-stat-val" id="heroTargetMonthlyIncome">30,000원</div>
+          <div class="mini-stat-label">보유 평가액</div>
+          <div class="mini-stat-val" id="heroHoldingsVal">0원</div>
         </div>
         <div>
-          <div class="mini-stat-label">목표 연 수익금</div>
-          <div class="mini-stat-val" id="heroTargetYearlyIncome">360,000원</div>
+          <div class="mini-stat-label">보유 회수율 / 손익</div>
+          <div class="mini-stat-val" id="heroHoldingsRate">0.0% (-100%)</div>
         </div>
         <div>
-          <div class="mini-stat-label">원금 회수 기간</div>
-          <div class="mini-stat-val" id="heroPayback">33.3개월</div>
+          <div class="mini-stat-label">채굴 원금 회수</div>
+          <div class="mini-stat-val" id="heroPayback">303.0개월</div>
         </div>
       </div>
     </section>
@@ -700,12 +763,13 @@
     <!-- Inputs Card -->
     <section class="card">
       <div class="card-header">
-        <h2 class="card-title">입력 설정 (자동 저장)</h2>
-        <span class="badge badge-emerald" id="priceModeBadge">실시간 (CoinGecko)</span>
+        <h2 class="card-title">양방향 자동 연동 입력</h2>
+        <span class="badge badge-muted" id="priceModeBadge">실시간 (CoinGecko)</span>
       </div>
+      <p class="card-sub">가격·개수 변경 → 수익률 자동 반영 / 수익률 변경 → 가격 자동 반영</p>
 
       <div class="input-stack">
-        <!-- Daily Essence -->
+        <!-- 1. Daily Essence -->
         <div class="field">
           <div class="field-top">
             <label class="field-label" for="dailyEssence">하루 획득 에센스</label>
@@ -717,7 +781,7 @@
           </div>
         </div>
 
-        <!-- Essence Price -->
+        <!-- 2. Essence Price -->
         <div class="field">
           <div class="field-top">
             <label class="field-label" for="essencePrice">에센스 가격</label>
@@ -738,7 +802,28 @@
           </div>
         </div>
 
-        <!-- Principal -->
+        <!-- 3. Monthly Rate (Bidirectional!) -->
+        <div class="field">
+          <div class="field-top">
+            <label class="field-label" for="monthlyRate">월 수익률</label>
+            <span class="field-hint" id="annualizedRateHint">연 환산 4.0%</span>
+          </div>
+          <div class="input-box">
+            <input type="number" id="monthlyRate" inputmode="decimal" step="0.1" min="0" placeholder="3" />
+            <span class="unit">% / 월</span>
+          </div>
+          <input type="range" id="monthlyRateSlider" min="0" max="15" step="0.1" value="0.3" aria-label="월 수익률 슬라이더" />
+          <div class="pill-row" id="ratePresets">
+            <button type="button" class="pill-btn" data-rate="0.5">0.5%</button>
+            <button type="button" class="pill-btn" data-rate="1">1%</button>
+            <button type="button" class="pill-btn" data-rate="2">2%</button>
+            <button type="button" class="pill-btn" data-rate="3">3%</button>
+            <button type="button" class="pill-btn" data-rate="5">5%</button>
+            <button type="button" class="pill-btn" data-rate="10">10%</button>
+          </div>
+        </div>
+
+        <!-- 4. Principal -->
         <div class="field">
           <div class="field-top">
             <label class="field-label" for="principal">투자 원금</label>
@@ -757,35 +842,15 @@
           </div>
         </div>
 
-        <!-- Current Holdings -->
+        <!-- 5. Current Holdings -->
         <div class="field">
           <div class="field-top">
             <label class="field-label" for="currentHoldings">현재 보유 에센스</label>
-            <span class="field-hint" id="holdingsValueHint">평가액 0원</span>
+            <span class="field-hint" id="holdingsValueHint">평가액 0원 · 원금 대비 0.0%</span>
           </div>
           <div class="input-box">
             <input type="number" id="currentHoldings" inputmode="decimal" step="any" min="0" placeholder="0" />
             <span class="unit">개</span>
-          </div>
-        </div>
-
-        <!-- Target Monthly Return -->
-        <div class="field">
-          <div class="field-top">
-            <label class="field-label" for="targetMonthlyRate">목표 월 수익률</label>
-            <span class="field-hint" id="annualizedTargetHint">연 환산 36.0%</span>
-          </div>
-          <div class="input-box">
-            <input type="number" id="targetMonthlyRate" inputmode="decimal" step="0.1" min="0" placeholder="3" />
-            <span class="unit">% / 월</span>
-          </div>
-          <input type="range" id="targetRateSlider" min="0.5" max="15" step="0.1" value="3" aria-label="목표 월 수익률 슬라이더" />
-          <div class="pill-row" id="ratePresets">
-            <button type="button" class="pill-btn" data-rate="1">1%</button>
-            <button type="button" class="pill-btn" data-rate="2">2%</button>
-            <button type="button" class="pill-btn" data-rate="3">3%</button>
-            <button type="button" class="pill-btn" data-rate="5">5%</button>
-            <button type="button" class="pill-btn" data-rate="10">10%</button>
           </div>
         </div>
 
@@ -813,32 +878,32 @@
       </div>
     </section>
 
-    <!-- Current Yield Card -->
+    <!-- Yield Details Card -->
     <section class="card">
       <div class="card-header">
-        <h2 class="card-title">현재 시세 기준 수익 현황</h2>
+        <h2 class="card-title">적용 단가 기준 수익 상세</h2>
         <span class="badge badge-sky" id="currentMonthlyRateBadge">월 0.33%</span>
       </div>
       <div class="stat-grid-2">
         <div class="stat-box">
+          <div class="stat-label">일 수익금</div>
+          <div class="stat-val" id="curDailyIncome">110원</div>
+          <div class="stat-sub" id="curDailyEssenceSub">하루 10개 기준</div>
+        </div>
+        <div class="stat-box">
           <div class="stat-label">월 수익금 (30일)</div>
           <div class="stat-val" id="curMonthlyIncome">3,300원</div>
-          <div class="stat-sub" id="curDailyIncome">일 110원</div>
+          <div class="stat-sub" id="curMonthlyRateSub">월 0.33%</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">연 수익금 (365일)</div>
           <div class="stat-val" id="curYearlyIncome">40,150원</div>
           <div class="stat-sub" id="curYearlyRate">연 4.02%</div>
         </div>
-      </div>
-
-      <div class="progress-wrap">
-        <div class="progress-top">
-          <span>목표 수익률 달성률</span>
-          <strong id="progressLabel">11.0% (0.33% / 3.0%)</strong>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="progressFill"></div>
+        <div class="stat-box">
+          <div class="stat-label">원금 회수 예상</div>
+          <div class="stat-val" id="detailPayback">303.0개월</div>
+          <div class="stat-sub" id="detailPaybackYears">약 25.3년</div>
         </div>
       </div>
     </section>
@@ -851,14 +916,14 @@
       </div>
       <div class="stat-grid-2">
         <div class="stat-box">
-          <div class="stat-label">현재 보유 평가액</div>
+          <div class="stat-label">적용 단가 기준 평가액</div>
           <div class="stat-val" id="curHoldingsValue">0원</div>
-          <div class="stat-sub" id="curHoldingsRatio">원금 대비 0.0%</div>
+          <div class="stat-sub" id="curHoldingsPnl">회수 0.0% · 손익 -100%</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">목표 단가 도달 시 가치</div>
-          <div class="stat-val" id="targetHoldingsValue">0원</div>
-          <div class="stat-sub" id="targetHoldingsRatio">원금 대비 0.0%</div>
+          <div class="stat-label">실시간 시세 기준 평가액</div>
+          <div class="stat-val" id="liveHoldingsValue">-</div>
+          <div class="stat-sub" id="liveHoldingsRatio">시세 조회 대기 중</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">보유분 원금 본전 단가</div>
@@ -868,7 +933,7 @@
         <div class="stat-box">
           <div class="stat-label">1년 뒤 예상 보유량</div>
           <div class="stat-val" id="yearLaterEssence">3,650개</div>
-          <div class="stat-sub" id="yearLaterValue">현재가 기준 40,150원</div>
+          <div class="stat-sub" id="yearLaterValue">적용가 기준 40,150원</div>
         </div>
       </div>
     </section>
@@ -876,8 +941,8 @@
     <!-- Scenario Table Card -->
     <section class="card">
       <div class="card-header">
-        <h2 class="card-title">목표 수익률별 필요 단가</h2>
-        <span class="badge badge-muted">행 터치로 적용</span>
+        <h2 class="card-title">수익률별 필요 단가 시나리오</h2>
+        <span class="badge badge-muted">행 터치 시 단가·수익률 동시 반영</span>
       </div>
       <div class="table-wrap">
         <table>
@@ -886,7 +951,7 @@
               <th>월 수익률</th>
               <th class="num">월 수익금</th>
               <th class="num">필요 단가</th>
-              <th class="num">현재가 대비</th>
+              <th class="num" id="tableBaseHeader">적용가 대비</th>
             </tr>
           </thead>
           <tbody id="scenarioTableBody"></tbody>
@@ -910,7 +975,6 @@
         essencePrice: 11,
         principal: 1000000,
         currentHoldings: 0,
-        targetMonthlyRate: 3,
         priceMode: 'auto',
         coinId: 'earth-2-essence',
         apiKey: ''
@@ -921,10 +985,10 @@
       const els = {
         dailyEssence: document.getElementById('dailyEssence'),
         essencePrice: document.getElementById('essencePrice'),
+        monthlyRate: document.getElementById('monthlyRate'),
+        monthlyRateSlider: document.getElementById('monthlyRateSlider'),
         principal: document.getElementById('principal'),
         currentHoldings: document.getElementById('currentHoldings'),
-        targetMonthlyRate: document.getElementById('targetMonthlyRate'),
-        targetRateSlider: document.getElementById('targetRateSlider'),
         coinIdInput: document.getElementById('coinIdInput'),
         apiKeyInput: document.getElementById('apiKeyInput'),
 
@@ -934,38 +998,47 @@
         applyLiveBtn: document.getElementById('applyLiveBtn'),
         copyBtn: document.getElementById('copyBtn'),
 
+        stickyPrice: document.getElementById('stickyPrice'),
+        stickyMonthlyRate: document.getElementById('stickyMonthlyRate'),
+        stickyHoldingsRate: document.getElementById('stickyHoldingsRate'),
+
+        heroModeBadge: document.getElementById('heroModeBadge'),
+        heroPrice: document.getElementById('heroPrice'),
+        heroLiveMultiple: document.getElementById('heroLiveMultiple'),
+        heroMonthlyRate: document.getElementById('heroMonthlyRate'),
+        heroMonthlySub: document.getElementById('heroMonthlySub'),
+        heroHoldingsVal: document.getElementById('heroHoldingsVal'),
+        heroHoldingsRate: document.getElementById('heroHoldingsRate'),
+        heroPayback: document.getElementById('heroPayback'),
+
         priceModeBadge: document.getElementById('priceModeBadge'),
         monthlyEssenceHint: document.getElementById('monthlyEssenceHint'),
         priceUsdHint: document.getElementById('priceUsdHint'),
         livePriceText: document.getElementById('livePriceText'),
+        annualizedRateHint: document.getElementById('annualizedRateHint'),
         principalKoreanHint: document.getElementById('principalKoreanHint'),
         holdingsValueHint: document.getElementById('holdingsValueHint'),
-        annualizedTargetHint: document.getElementById('annualizedTargetHint'),
-
-        heroTargetBadge: document.getElementById('heroTargetBadge'),
-        heroRequiredPrice: document.getElementById('heroRequiredPrice'),
-        heroMultiplier: document.getElementById('heroMultiplier'),
-        heroTargetMonthlyIncome: document.getElementById('heroTargetMonthlyIncome'),
-        heroTargetYearlyIncome: document.getElementById('heroTargetYearlyIncome'),
-        heroPayback: document.getElementById('heroPayback'),
 
         currentMonthlyRateBadge: document.getElementById('currentMonthlyRateBadge'),
-        curMonthlyIncome: document.getElementById('curMonthlyIncome'),
         curDailyIncome: document.getElementById('curDailyIncome'),
+        curDailyEssenceSub: document.getElementById('curDailyEssenceSub'),
+        curMonthlyIncome: document.getElementById('curMonthlyIncome'),
+        curMonthlyRateSub: document.getElementById('curMonthlyRateSub'),
         curYearlyIncome: document.getElementById('curYearlyIncome'),
         curYearlyRate: document.getElementById('curYearlyRate'),
-        progressLabel: document.getElementById('progressLabel'),
-        progressFill: document.getElementById('progressFill'),
+        detailPayback: document.getElementById('detailPayback'),
+        detailPaybackYears: document.getElementById('detailPaybackYears'),
 
         holdingsBadge: document.getElementById('holdingsBadge'),
         curHoldingsValue: document.getElementById('curHoldingsValue'),
-        curHoldingsRatio: document.getElementById('curHoldingsRatio'),
-        targetHoldingsValue: document.getElementById('targetHoldingsValue'),
-        targetHoldingsRatio: document.getElementById('targetHoldingsRatio'),
+        curHoldingsPnl: document.getElementById('curHoldingsPnl'),
+        liveHoldingsValue: document.getElementById('liveHoldingsValue'),
+        liveHoldingsRatio: document.getElementById('liveHoldingsRatio'),
         holdingsBreakEven: document.getElementById('holdingsBreakEven'),
         yearLaterEssence: document.getElementById('yearLaterEssence'),
         yearLaterValue: document.getElementById('yearLaterValue'),
 
+        tableBaseHeader: document.getElementById('tableBaseHeader'),
         scenarioTableBody: document.getElementById('scenarioTableBody'),
         principalPresets: document.getElementById('principalPresets'),
         ratePresets: document.getElementById('ratePresets'),
@@ -976,29 +1049,63 @@
       let liveQuote = null;
       let toastTimer = null;
 
+      function computeMonthlyRate(dailyEssence, essencePrice, principal) {
+        if (principal <= 0) return 0;
+        const monthlyIncome = Math.max(0, dailyEssence) * 30 * Math.max(0, essencePrice);
+        return (monthlyIncome / principal) * 100;
+      }
+
+      function computePriceFromRate(dailyEssence, monthlyRate, principal) {
+        const monthlyEssence = Math.max(0, dailyEssence) * 30;
+        if (monthlyEssence <= 0 || principal <= 0) return null;
+        return (principal * (Math.max(0, monthlyRate) / 100)) / monthlyEssence;
+      }
+
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return Object.assign({}, DEFAULTS);
+          if (!raw) {
+            const init = Object.assign({}, DEFAULTS);
+            init.monthlyRate = computeMonthlyRate(init.dailyEssence, init.essencePrice, init.principal);
+            return init;
+          }
           const parsed = JSON.parse(raw);
+          const mode = (parsed.priceMode === 'auto' || parsed.priceMode === 'manual' || parsed.priceMode === 'rate')
+            ? parsed.priceMode
+            : 'auto';
+          const dailyEssence = toFiniteOr(parsed.dailyEssence, DEFAULTS.dailyEssence);
+          const essencePrice = toFiniteOr(parsed.essencePrice, DEFAULTS.essencePrice);
+          const principal = toFiniteOr(parsed.principal, DEFAULTS.principal);
+          const currentHoldings = toFiniteOr(parsed.currentHoldings, DEFAULTS.currentHoldings);
+
           return {
-            dailyEssence: toFiniteOr(parsed.dailyEssence, DEFAULTS.dailyEssence),
-            essencePrice: toFiniteOr(parsed.essencePrice, DEFAULTS.essencePrice),
-            principal: toFiniteOr(parsed.principal, DEFAULTS.principal),
-            currentHoldings: toFiniteOr(parsed.currentHoldings, DEFAULTS.currentHoldings),
-            targetMonthlyRate: toFiniteOr(parsed.targetMonthlyRate, DEFAULTS.targetMonthlyRate),
-            priceMode: parsed.priceMode === 'auto' ? 'auto' : 'manual',
+            dailyEssence: dailyEssence,
+            essencePrice: essencePrice,
+            principal: principal,
+            currentHoldings: currentHoldings,
+            monthlyRate: computeMonthlyRate(dailyEssence, essencePrice, principal),
+            priceMode: mode,
             coinId: typeof parsed.coinId === 'string' && parsed.coinId.trim() ? parsed.coinId.trim() : DEFAULTS.coinId,
             apiKey: typeof parsed.apiKey === 'string' ? parsed.apiKey.trim() : ''
           };
         } catch (err) {
-          return Object.assign({}, DEFAULTS);
+          const fallback = Object.assign({}, DEFAULTS);
+          fallback.monthlyRate = computeMonthlyRate(fallback.dailyEssence, fallback.essencePrice, fallback.principal);
+          return fallback;
         }
       }
 
       function saveState() {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            dailyEssence: state.dailyEssence,
+            essencePrice: state.essencePrice,
+            principal: state.principal,
+            currentHoldings: state.currentHoldings,
+            priceMode: state.priceMode,
+            coinId: state.coinId,
+            apiKey: state.apiKey
+          }));
         } catch (err) {
           // Ignore storage quota / private mode errors
         }
@@ -1010,11 +1117,23 @@
       }
 
       function parseNum(str) {
-        if (typeof str === 'number') return Number.isFinite(str) ? str : 0;
+        if (typeof str === 'number') return Number.isFinite(str) && str >= 0 ? str : 0;
         const cleaned = String(str || '').replace(/,/g, '').trim();
         if (!cleaned) return 0;
         const num = Number(cleaned);
         return Number.isFinite(num) && num >= 0 ? num : 0;
+      }
+
+      function formatInputPrice(val) {
+        if (val === null || !Number.isFinite(val)) return '';
+        if (val >= 1000) return String(Math.round(val));
+        return String(Number(val.toFixed(2)));
+      }
+
+      function formatInputRate(val) {
+        if (val === null || !Number.isFinite(val)) return '';
+        if (Math.abs(val) < 1) return String(Number(val.toFixed(3)));
+        return String(Number(val.toFixed(2)));
       }
 
       function formatKRW(val, decimals) {
@@ -1030,7 +1149,7 @@
 
       function formatPrice(val) {
         if (val === null || !Number.isFinite(val)) return '-';
-        const decimals = val >= 1000 ? 0 : (val >= 100 ? 2 : (val >= 1 ? 2 : 4));
+        const decimals = val >= 1000 ? 0 : (val >= 1 ? 2 : 4);
         return new Intl.NumberFormat('ko-KR', {
           minimumFractionDigits: val % 1 === 0 ? 0 : Math.min(decimals, 2),
           maximumFractionDigits: decimals
@@ -1067,7 +1186,6 @@
         const P = Math.max(0, s.essencePrice);
         const C = Math.max(0, s.principal);
         const H = Math.max(0, s.currentHoldings);
-        const R = Math.max(0, s.targetMonthlyRate);
 
         const monthlyEssence = D * 30;
         const yearlyEssence = D * 365;
@@ -1078,22 +1196,19 @@
 
         const currentMonthlyRate = C > 0 ? (monthlyIncome / C) * 100 : null;
         const currentYearlyRate = C > 0 ? (yearlyIncome / C) * 100 : null;
-
-        const targetMonthlyIncome = C * (R / 100);
-        const targetYearlyIncome = targetMonthlyIncome * 12;
-
-        const requiredPrice = monthlyEssence > 0 && C > 0 ? targetMonthlyIncome / monthlyEssence : null;
-        const multiplier = P > 0 && requiredPrice !== null ? requiredPrice / P : null;
-        const paybackMonths = R > 0 ? 100 / R : null;
+        const paybackMonths = currentMonthlyRate !== null && currentMonthlyRate > 0 ? 100 / currentMonthlyRate : null;
 
         const curHoldingsValue = H * P;
         const curHoldingsRatio = C > 0 ? (curHoldingsValue / C) * 100 : null;
-        const targetHoldingsValue = requiredPrice !== null ? H * requiredPrice : null;
-        const targetHoldingsRatio = C > 0 && targetHoldingsValue !== null ? (targetHoldingsValue / C) * 100 : null;
-        const holdingsBreakEven = H > 0 && C > 0 ? C / H : null;
+        const curHoldingsPnlRate = C > 0 ? ((curHoldingsValue - C) / C) * 100 : null;
+        const curHoldingsPnlAmount = curHoldingsValue - C;
 
+        const liveHoldingsValue = liveQuote ? H * liveQuote.krw : null;
+        const liveHoldingsRatio = liveHoldingsValue !== null && C > 0 ? (liveHoldingsValue / C) * 100 : null;
+
+        const holdingsBreakEven = H > 0 && C > 0 ? C / H : null;
         const yearLaterEssence = H + yearlyEssence;
-        const yearLaterCurVal = yearLaterEssence * P;
+        const yearLaterVal = yearLaterEssence * P;
 
         return {
           monthlyEssence,
@@ -1103,101 +1218,139 @@
           yearlyIncome,
           currentMonthlyRate,
           currentYearlyRate,
-          targetMonthlyIncome,
-          targetYearlyIncome,
-          requiredPrice,
-          multiplier,
           paybackMonths,
           curHoldingsValue,
           curHoldingsRatio,
-          targetHoldingsValue,
-          targetHoldingsRatio,
+          curHoldingsPnlRate,
+          curHoldingsPnlAmount,
+          liveHoldingsValue,
+          liveHoldingsRatio,
           holdingsBreakEven,
           yearLaterEssence,
-          yearLaterCurVal
+          yearLaterVal
         };
       }
 
-      function syncInputsFromState() {
-        els.dailyEssence.value = state.dailyEssence;
-        els.essencePrice.value = state.essencePrice;
-        els.principal.value = state.principal ? Math.round(state.principal).toLocaleString('ko-KR') : '';
-        els.currentHoldings.value = state.currentHoldings;
-        els.targetMonthlyRate.value = state.targetMonthlyRate;
-        els.targetRateSlider.value = Math.min(15, Math.max(0.5, state.targetMonthlyRate));
+      function syncInputsFromState(skipField) {
+        if (skipField !== 'dailyEssence') {
+          els.dailyEssence.value = state.dailyEssence;
+        }
+        if (skipField !== 'essencePrice') {
+          els.essencePrice.value = formatInputPrice(state.essencePrice);
+        }
+        if (skipField !== 'monthlyRate') {
+          els.monthlyRate.value = formatInputRate(state.monthlyRate);
+        }
+        if (skipField !== 'monthlyRateSlider') {
+          els.monthlyRateSlider.value = Math.min(15, Math.max(0, state.monthlyRate));
+        }
+        if (skipField !== 'principal') {
+          els.principal.value = state.principal ? Math.round(state.principal).toLocaleString('ko-KR') : '';
+        }
+        if (skipField !== 'currentHoldings') {
+          els.currentHoldings.value = state.currentHoldings;
+        }
         els.coinIdInput.value = state.coinId;
         els.apiKeyInput.value = state.apiKey;
       }
 
+      function getModeLabel(mode) {
+        if (mode === 'auto') return { text: '실시간 (CoinGecko)', short: '실시간 시세', cls: 'badge badge-emerald' };
+        if (mode === 'rate') return { text: '수익률 역산', short: '수익률 역산', cls: 'badge badge-sky' };
+        return { text: '수동 단가', short: '수동 단가', cls: 'badge badge-amber' };
+      }
+
       function render() {
         const m = calculateMetrics(state);
+        const modeInfo = getModeLabel(state.priceMode);
 
-        // Mode badge
-        if (state.priceMode === 'auto') {
-          els.priceModeBadge.textContent = '실시간 (CoinGecko)';
-          els.priceModeBadge.className = 'badge badge-emerald';
+        els.priceModeBadge.textContent = modeInfo.text;
+        els.priceModeBadge.className = modeInfo.cls;
+        els.heroModeBadge.textContent = modeInfo.short;
+        els.heroModeBadge.className = modeInfo.cls;
+
+        // Sticky Top Bar
+        els.stickyPrice.textContent = formatPrice(state.essencePrice);
+        els.stickyMonthlyRate.textContent = m.currentMonthlyRate !== null
+          ? formatPercent(m.currentMonthlyRate, 3)
+          : '-';
+        els.stickyHoldingsRate.textContent = m.curHoldingsRatio !== null
+          ? formatNumber(m.curHoldingsRatio, 1) + '%'
+          : '-';
+        els.stickyHoldingsRate.className = 'sticky-val ' + (m.curHoldingsRatio !== null && m.curHoldingsRatio >= 100 ? 'accent-emerald' : '');
+
+        // Hero Card
+        els.heroPrice.textContent = formatPrice(state.essencePrice);
+        if (liveQuote && liveQuote.krw > 0) {
+          const mult = state.essencePrice / liveQuote.krw;
+          els.heroLiveMultiple.textContent = '실시간(' + formatPrice(liveQuote.krw) + ') 대비 ' + formatNumber(mult, 2) + '배';
         } else {
-          els.priceModeBadge.textContent = '수동 입력';
-          els.priceModeBadge.className = 'badge badge-muted';
+          els.heroLiveMultiple.textContent = '실시간 시세 조회 중';
         }
+
+        els.heroMonthlyRate.textContent = m.currentMonthlyRate !== null
+          ? '월 ' + formatPercent(m.currentMonthlyRate, 3)
+          : '월 -';
+        els.heroMonthlySub.textContent = '월 ' + formatKRW(m.monthlyIncome, 0) + ' · 연 ' + (m.currentYearlyRate !== null ? formatPercent(m.currentYearlyRate, 2) : '-');
+
+        els.heroHoldingsVal.textContent = formatKRW(m.curHoldingsValue, 0);
+        if (m.curHoldingsRatio !== null && m.curHoldingsPnlRate !== null) {
+          const pnlSign = m.curHoldingsPnlRate >= 0 ? '+' : '';
+          els.heroHoldingsRate.textContent = formatNumber(m.curHoldingsRatio, 1) + '% (' + pnlSign + formatNumber(m.curHoldingsPnlRate, 1) + '%)';
+          els.heroHoldingsRate.className = 'mini-stat-val ' + (m.curHoldingsPnlRate >= 0 ? 'pos' : '');
+        } else {
+          els.heroHoldingsRate.textContent = '-';
+          els.heroHoldingsRate.className = 'mini-stat-val';
+        }
+
+        els.heroPayback.textContent = m.paybackMonths !== null ? formatNumber(m.paybackMonths, 1) + '개월' : '-';
 
         // Field hints
         els.monthlyEssenceHint.textContent = '월 ' + formatNumber(m.monthlyEssence, 1) + '개 (30일 기준)';
+        els.annualizedRateHint.textContent = '연 환산 ' + formatNumber(state.monthlyRate * 12, 1) + '%';
         els.principalKoreanHint.textContent = formatKoreanUnit(state.principal);
-        els.holdingsValueHint.textContent = '평가액 ' + formatKRW(m.curHoldingsValue, 0);
-        els.annualizedTargetHint.textContent = '연 환산 ' + formatNumber(state.targetMonthlyRate * 12, 1) + '%';
+        els.holdingsValueHint.textContent = m.curHoldingsRatio !== null
+          ? '평가액 ' + formatKRW(m.curHoldingsValue, 0) + ' · 원금 대비 ' + formatNumber(m.curHoldingsRatio, 1) + '%'
+          : '평가액 ' + formatKRW(m.curHoldingsValue, 0);
 
-        // Hero card
-        els.heroTargetBadge.textContent = '월 ' + formatNumber(state.targetMonthlyRate, 2) + '% (연 ' + formatNumber(state.targetMonthlyRate * 12, 1) + '%)';
-        els.heroRequiredPrice.textContent = m.requiredPrice !== null ? formatPrice(m.requiredPrice) : '-';
-
-        if (m.multiplier !== null) {
-          const pctDiff = (m.multiplier - 1) * 100;
-          const sign = pctDiff >= 0 ? '+' : '';
-          els.heroMultiplier.textContent = '현재가 대비 ' + formatNumber(m.multiplier, 2) + '배 (' + sign + formatNumber(pctDiff, 0) + '%)';
-        } else {
-          els.heroMultiplier.textContent = '현재가 대비 -';
-        }
-
-        els.heroTargetMonthlyIncome.textContent = formatKRW(m.targetMonthlyIncome, 0);
-        els.heroTargetYearlyIncome.textContent = formatKRW(m.targetYearlyIncome, 0);
-        els.heroPayback.textContent = m.paybackMonths !== null ? formatNumber(m.paybackMonths, 1) + '개월' : '-';
-
-        // Current yield card
+        // Yield Details Card
         els.currentMonthlyRateBadge.textContent = m.currentMonthlyRate !== null
           ? '월 ' + formatPercent(m.currentMonthlyRate, 3)
           : '월 -';
+        els.curDailyIncome.textContent = formatKRW(m.dailyIncome, 0);
+        els.curDailyEssenceSub.textContent = '하루 ' + formatNumber(state.dailyEssence, 2) + '개 기준';
         els.curMonthlyIncome.textContent = formatKRW(m.monthlyIncome, 0);
-        els.curDailyIncome.textContent = '일 ' + formatKRW(m.dailyIncome, 0);
+        els.curMonthlyRateSub.textContent = m.currentMonthlyRate !== null ? '월 ' + formatPercent(m.currentMonthlyRate, 3) : '-';
         els.curYearlyIncome.textContent = formatKRW(m.yearlyIncome, 0);
-        els.curYearlyRate.textContent = m.currentYearlyRate !== null
-          ? '연 ' + formatPercent(m.currentYearlyRate, 2)
-          : '연 -';
+        els.curYearlyRate.textContent = m.currentYearlyRate !== null ? '연 ' + formatPercent(m.currentYearlyRate, 2) : '연 -';
+        els.detailPayback.textContent = m.paybackMonths !== null ? formatNumber(m.paybackMonths, 1) + '개월' : '-';
+        els.detailPaybackYears.textContent = m.paybackMonths !== null ? '약 ' + formatNumber(m.paybackMonths / 12, 1) + '년' : '-';
 
-        const achievement = m.currentMonthlyRate !== null && state.targetMonthlyRate > 0
-          ? (m.currentMonthlyRate / state.targetMonthlyRate) * 100
-          : 0;
-        const clampedWidth = Math.max(0, Math.min(100, achievement));
-        els.progressFill.style.width = clampedWidth.toFixed(1) + '%';
-        els.progressLabel.textContent = m.currentMonthlyRate !== null && state.targetMonthlyRate > 0
-          ? formatNumber(achievement, 1) + '% (' + formatPercent(m.currentMonthlyRate, 3) + ' / ' + formatNumber(state.targetMonthlyRate, 1) + '%)'
-          : '-';
-
-        // Holdings card
+        // Holdings Analysis Card
         els.holdingsBadge.textContent = '보유 ' + formatNumber(state.currentHoldings, 2) + '개';
         els.curHoldingsValue.textContent = formatKRW(m.curHoldingsValue, 0);
-        els.curHoldingsRatio.textContent = m.curHoldingsRatio !== null
-          ? '원금 대비 ' + formatNumber(m.curHoldingsRatio, 2) + '%'
-          : '원금 대비 -';
+        if (m.curHoldingsRatio !== null && m.curHoldingsPnlRate !== null) {
+          const sign = m.curHoldingsPnlRate >= 0 ? '+' : '';
+          els.curHoldingsPnl.textContent = '회수 ' + formatNumber(m.curHoldingsRatio, 1) + '% · 손익 ' + sign + formatNumber(m.curHoldingsPnlRate, 1) + '%';
+          els.curHoldingsPnl.className = 'stat-sub ' + (m.curHoldingsPnlRate >= 0 ? 'pos' : 'neg');
+        } else {
+          els.curHoldingsPnl.textContent = '원금 입력 필요';
+          els.curHoldingsPnl.className = 'stat-sub';
+        }
 
-        els.targetHoldingsValue.textContent = m.targetHoldingsValue !== null ? formatKRW(m.targetHoldingsValue, 0) : '-';
-        els.targetHoldingsRatio.textContent = m.targetHoldingsRatio !== null
-          ? '원금 대비 ' + formatNumber(m.targetHoldingsRatio, 1) + '%'
-          : '원금 대비 -';
+        if (m.liveHoldingsValue !== null) {
+          els.liveHoldingsValue.textContent = formatKRW(m.liveHoldingsValue, 0);
+          els.liveHoldingsRatio.textContent = m.liveHoldingsRatio !== null
+            ? '원금 대비 ' + formatNumber(m.liveHoldingsRatio, 1) + '%'
+            : '실시간 ' + formatPrice(liveQuote.krw);
+        } else {
+          els.liveHoldingsValue.textContent = '-';
+          els.liveHoldingsRatio.textContent = '시세 조회 대기 중';
+        }
 
         els.holdingsBreakEven.textContent = m.holdingsBreakEven !== null ? formatPrice(m.holdingsBreakEven) : '-';
         els.yearLaterEssence.textContent = formatNumber(m.yearLaterEssence, 0) + '개';
-        els.yearLaterValue.textContent = '현재가 기준 ' + formatKRW(m.yearLaterCurVal, 0);
+        els.yearLaterValue.textContent = '적용가 기준 ' + formatKRW(m.yearLaterVal, 0);
 
         // Preset highlights
         els.principalPresets.querySelectorAll('button').forEach(function (btn) {
@@ -1206,7 +1359,7 @@
         });
         els.ratePresets.querySelectorAll('button').forEach(function (btn) {
           const val = Number(btn.getAttribute('data-rate'));
-          btn.classList.toggle('active', Math.abs(val - state.targetMonthlyRate) < 0.001);
+          btn.classList.toggle('active', Math.abs(val - state.monthlyRate) < 0.01);
         });
 
         renderTable();
@@ -1214,18 +1367,21 @@
 
       function renderTable() {
         const rates = BASE_RATES.slice();
-        const curRate = Number(state.targetMonthlyRate.toFixed(2));
-        if (curRate > 0 && !rates.some(function (r) { return Math.abs(r - curRate) < 0.001; })) {
+        const curRate = Number(state.monthlyRate.toFixed(2));
+        if (curRate > 0 && !rates.some(function (r) { return Math.abs(r - curRate) < 0.01; })) {
           rates.push(curRate);
           rates.sort(function (a, b) { return a - b; });
         }
 
+        const basePrice = liveQuote && liveQuote.krw > 0 ? liveQuote.krw : state.essencePrice;
+        els.tableBaseHeader.textContent = liveQuote && liveQuote.krw > 0 ? '실시간 대비' : '적용가 대비';
+
         const monthlyEssence = state.dailyEssence * 30;
         const rowsHtml = rates.map(function (rate) {
-          const isCurrent = Math.abs(rate - state.targetMonthlyRate) < 0.01;
+          const isCurrent = Math.abs(rate - state.monthlyRate) < 0.01;
           const monthlyInc = state.principal * (rate / 100);
           const reqPrice = monthlyEssence > 0 && state.principal > 0 ? monthlyInc / monthlyEssence : null;
-          const mult = state.essencePrice > 0 && reqPrice !== null ? reqPrice / state.essencePrice : null;
+          const mult = basePrice > 0 && reqPrice !== null ? reqPrice / basePrice : null;
 
           return (
             '<tr data-rate="' + rate + '" class="' + (isCurrent ? 'active-row' : '') + '">' +
@@ -1240,7 +1396,7 @@
         els.scenarioTableBody.innerHTML = rowsHtml;
       }
 
-      async function fetchCoinGeckoPrice(applyImmediately) {
+      async function fetchCoinGeckoPrice(mode) {
         const coinId = (state.coinId || DEFAULTS.coinId).trim();
         const url = 'https://api.coingecko.com/api/v3/simple/price?ids=' +
           encodeURIComponent(coinId) +
@@ -1275,14 +1431,19 @@
 
           updateLiveChip();
 
-          if (applyImmediately) {
+          const shouldApply = mode === 'force' || (mode === 'init' && state.priceMode === 'auto');
+          if (shouldApply) {
             applyLivePrice();
-            showToast('CoinGecko 실시간 시세(' + formatPrice(liveQuote.krw) + ') 적용됨');
+            if (mode === 'force') {
+              showToast('CoinGecko 실시간 시세(' + formatPrice(liveQuote.krw) + ') 적용됨');
+            }
+          } else {
+            render();
           }
         } catch (err) {
-          els.livePriceText.innerHTML = '<span class="warn">시세 조회 실패 (' + escapeHtml(err.message) + ') · 수동 값 유지</span>';
+          els.livePriceText.innerHTML = '<span class="warn">시세 조회 실패 (' + escapeHtml(err.message) + ') · 현재 값 유지</span>';
           els.applyLiveBtn.hidden = true;
-          if (applyImmediately) {
+          if (mode === 'force') {
             showToast('시세 조회에 실패했습니다. 잠시 후 다시 시도하세요.');
           }
         } finally {
@@ -1307,7 +1468,36 @@
         if (!liveQuote) return;
         state.essencePrice = liveQuote.krw;
         state.priceMode = 'auto';
-        els.essencePrice.value = state.essencePrice;
+        state.monthlyRate = computeMonthlyRate(state.dailyEssence, state.essencePrice, state.principal);
+        syncInputsFromState();
+        saveState();
+        render();
+      }
+
+      function handleDailyOrPrincipalChange(skipField) {
+        state.monthlyRate = computeMonthlyRate(state.dailyEssence, state.essencePrice, state.principal);
+        syncInputsFromState(skipField);
+        saveState();
+        render();
+      }
+
+      function handlePriceInput(val) {
+        state.essencePrice = parseNum(val);
+        state.priceMode = 'manual';
+        state.monthlyRate = computeMonthlyRate(state.dailyEssence, state.essencePrice, state.principal);
+        syncInputsFromState('essencePrice');
+        saveState();
+        render();
+      }
+
+      function handleRateChange(val, skipField) {
+        state.monthlyRate = parseNum(val);
+        state.priceMode = 'rate';
+        const computedPrice = computePriceFromRate(state.dailyEssence, state.monthlyRate, state.principal);
+        if (computedPrice !== null) {
+          state.essencePrice = computedPrice;
+        }
+        syncInputsFromState(skipField);
         saveState();
         render();
       }
@@ -1327,53 +1517,46 @@
         }, 2400);
       }
 
-      // Event bindings
-      els.dailyEssence.addEventListener('input', function () {
-        state.dailyEssence = parseNum(this.value);
-        saveState();
-        render();
+      // Event bindings (both input and change for full mobile keyboard compatibility)
+      ['input', 'change'].forEach(function (evt) {
+        els.dailyEssence.addEventListener(evt, function () {
+          state.dailyEssence = parseNum(this.value);
+          handleDailyOrPrincipalChange('dailyEssence');
+        });
+
+        els.essencePrice.addEventListener(evt, function () {
+          handlePriceInput(this.value);
+        });
+
+        els.monthlyRate.addEventListener(evt, function () {
+          handleRateChange(this.value, 'monthlyRate');
+        });
+
+        els.principal.addEventListener(evt, function () {
+          const rawDigits = this.value.replace(/[^0-9]/g, '');
+          state.principal = rawDigits ? Number(rawDigits) : 0;
+          if (evt === 'input') {
+            this.value = rawDigits ? state.principal.toLocaleString('ko-KR') : '';
+          }
+          handleDailyOrPrincipalChange('principal');
+        });
+
+        els.currentHoldings.addEventListener(evt, function () {
+          state.currentHoldings = parseNum(this.value);
+          saveState();
+          render();
+        });
       });
 
-      els.essencePrice.addEventListener('input', function () {
-        state.essencePrice = parseNum(this.value);
-        state.priceMode = 'manual';
-        saveState();
-        render();
-      });
-
-      els.principal.addEventListener('input', function () {
-        const rawDigits = this.value.replace(/[^0-9]/g, '');
-        state.principal = rawDigits ? Number(rawDigits) : 0;
-        this.value = rawDigits ? state.principal.toLocaleString('ko-KR') : '';
-        saveState();
-        render();
-      });
-
-      els.currentHoldings.addEventListener('input', function () {
-        state.currentHoldings = parseNum(this.value);
-        saveState();
-        render();
-      });
-
-      els.targetMonthlyRate.addEventListener('input', function () {
-        state.targetMonthlyRate = parseNum(this.value);
-        els.targetRateSlider.value = Math.min(15, Math.max(0.5, state.targetMonthlyRate));
-        saveState();
-        render();
-      });
-
-      els.targetRateSlider.addEventListener('input', function () {
-        state.targetMonthlyRate = Number(this.value);
-        els.targetMonthlyRate.value = state.targetMonthlyRate;
-        saveState();
-        render();
+      els.monthlyRateSlider.addEventListener('input', function () {
+        handleRateChange(this.value, 'monthlyRateSlider');
       });
 
       els.coinIdInput.addEventListener('change', function () {
         state.coinId = this.value.trim() || DEFAULTS.coinId;
         this.value = state.coinId;
         saveState();
-        fetchCoinGeckoPrice(state.priceMode === 'auto');
+        fetchCoinGeckoPrice(state.priceMode === 'auto' ? 'force' : 'ref');
       });
 
       els.apiKeyInput.addEventListener('change', function () {
@@ -1385,34 +1568,25 @@
         const btn = e.target.closest('button[data-principal]');
         if (!btn) return;
         state.principal = Number(btn.getAttribute('data-principal'));
-        els.principal.value = state.principal.toLocaleString('ko-KR');
-        saveState();
-        render();
+        handleDailyOrPrincipalChange();
       });
 
       els.ratePresets.addEventListener('click', function (e) {
         const btn = e.target.closest('button[data-rate]');
         if (!btn) return;
-        state.targetMonthlyRate = Number(btn.getAttribute('data-rate'));
-        els.targetMonthlyRate.value = state.targetMonthlyRate;
-        els.targetRateSlider.value = Math.min(15, Math.max(0.5, state.targetMonthlyRate));
-        saveState();
-        render();
+        handleRateChange(btn.getAttribute('data-rate'));
       });
 
       els.scenarioTableBody.addEventListener('click', function (e) {
         const row = e.target.closest('tr[data-rate]');
         if (!row) return;
-        state.targetMonthlyRate = Number(row.getAttribute('data-rate'));
-        els.targetMonthlyRate.value = state.targetMonthlyRate;
-        els.targetRateSlider.value = Math.min(15, Math.max(0.5, state.targetMonthlyRate));
-        saveState();
-        render();
-        showToast('목표 월 수익률을 ' + state.targetMonthlyRate + '%로 변경했습니다');
+        const rate = Number(row.getAttribute('data-rate'));
+        handleRateChange(rate);
+        showToast('월 수익률 ' + rate + '% 기준 단가(' + formatPrice(state.essencePrice) + ')로 변경했습니다');
       });
 
       els.fetchPriceBtn.addEventListener('click', function () {
-        fetchCoinGeckoPrice(true);
+        fetchCoinGeckoPrice('force');
       });
 
       els.applyLiveBtn.addEventListener('click', function () {
@@ -1422,26 +1596,30 @@
 
       els.resetBtn.addEventListener('click', function () {
         state = Object.assign({}, DEFAULTS);
+        state.monthlyRate = computeMonthlyRate(state.dailyEssence, state.essencePrice, state.principal);
         saveState();
         syncInputsFromState();
         render();
+        fetchCoinGeckoPrice('init');
         showToast('기본값으로 초기화했습니다');
       });
 
       els.copyBtn.addEventListener('click', async function () {
         const m = calculateMetrics(state);
+        const modeInfo = getModeLabel(state.priceMode);
         const lines = [
           '[에센스 수익률 계산 요약]',
           '• 투자 원금: ' + formatKRW(state.principal, 0) + ' (' + formatKoreanUnit(state.principal) + ')',
           '• 하루 획득: ' + formatNumber(state.dailyEssence, 2) + '개 (월 ' + formatNumber(m.monthlyEssence, 0) + '개)',
-          '• 적용 에센스 가격: ' + formatPrice(state.essencePrice) + ' (' + (state.priceMode === 'auto' ? 'CoinGecko' : '수동') + ')',
-          '• 현재 월 수익: ' + formatKRW(m.monthlyIncome, 0) + ' (' + (m.currentMonthlyRate !== null ? formatPercent(m.currentMonthlyRate, 3) : '-') + ')',
-          '• 목표 월 ' + formatNumber(state.targetMonthlyRate, 2) + '% (' + formatKRW(m.targetMonthlyIncome, 0) + ') 달성 단가: ' +
-            (m.requiredPrice !== null ? formatPrice(m.requiredPrice) : '-') +
-            (m.multiplier !== null ? ' (현재가 대비 ' + formatNumber(m.multiplier, 2) + '배)' : '')
+          '• 적용 에센스 단가: ' + formatPrice(state.essencePrice) + ' (' + modeInfo.short + ')',
+          '• 월 수익: ' + formatKRW(m.monthlyIncome, 0) + ' (' + (m.currentMonthlyRate !== null ? '월 ' + formatPercent(m.currentMonthlyRate, 3) : '-') + ')'
         ];
         if (state.currentHoldings > 0) {
-          lines.push('• 현재 보유 ' + formatNumber(state.currentHoldings, 2) + '개 평가액: ' + formatKRW(m.curHoldingsValue, 0));
+          const pnlSign = m.curHoldingsPnlRate !== null && m.curHoldingsPnlRate >= 0 ? '+' : '';
+          lines.push(
+            '• 보유 에센스: ' + formatNumber(state.currentHoldings, 2) + '개 · 평가액 ' + formatKRW(m.curHoldingsValue, 0) +
+            (m.curHoldingsRatio !== null ? ' (원금 대비 ' + formatNumber(m.curHoldingsRatio, 1) + '%, 손익 ' + pnlSign + formatNumber(m.curHoldingsPnlRate, 1) + '%)' : '')
+          );
         }
 
         const text = lines.join('\n');
@@ -1462,7 +1640,7 @@
       // Init
       syncInputsFromState();
       render();
-      fetchCoinGeckoPrice(state.priceMode === 'auto');
+      fetchCoinGeckoPrice('init');
     })();
   </script>
 </body>
